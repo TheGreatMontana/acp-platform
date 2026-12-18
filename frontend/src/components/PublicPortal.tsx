@@ -10,6 +10,8 @@ import {
   ArrowRight,
   EyeOff,
   FileCheck2,
+  UserCheck,
+  ChevronDown,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -446,76 +448,118 @@ export default function PublicPortal({
             </div>
           ) : (
             <div className="space-y-6">
-              {/* Top Header + Mode Segmented Switcher */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#081A33] tracking-tight">{t.navSubmit}</h2>
-                  <p className="text-sm text-slate-600 mt-1">
-                    {locale === 'ru'
-                      ? 'Заполните детали обращения — все данные передаются по защищённому каналу.'
-                      : locale === 'en'
-                      ? 'Provide the details below — your report is transmitted securely.'
-                      : 'Murojaat tafsilotlarini kiriting — barcha ma’lumotlar himoyalangan kanalda uzatiladi.'}
-                  </p>
-                </div>
-
-                <div className="inline-flex p-1 rounded-xl bg-white border border-[#E3DDD1] shadow-xs self-start md:self-auto">
-                  <button
-                    type="button"
-                    onClick={() => setMode('anonymous')}
-                    className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${
-                      mode === 'anonymous' ? 'bg-[#081A33] text-white' : 'text-slate-700 hover:bg-[#F5F2EB]'
-                    }`}
-                  >
-                    {t.modeAnonymous}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!user) {
-                        onOpenLogin();
-                      } else {
-                        setMode('identified');
-                        const myOrg = (meta.organizations || []).find((o) => o.id === user.organization_id);
-                        if (myOrg && myOrg.slug !== orgSlug) onSelectOrgSlug(myOrg.slug);
-                      }
-                    }}
-                    className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${
-                      mode === 'identified' ? 'bg-[#081A33] text-white' : 'text-slate-700 hover:bg-[#F5F2EB]'
-                    }`}
-                  >
-                    {t.modeIdentified} {!user && `(${t.signIn})`}
-                  </button>
-                </div>
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#081A33] tracking-tight">{t.navSubmit}</h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  {locale === 'ru'
+                    ? 'Выберите формат и категорию — отправка занимает меньше минуты.'
+                    : locale === 'en'
+                    ? 'Choose your privacy mode and category — takes under a minute.'
+                    : 'Format va toifani tanlang — yuborish bir daqiqadan kam vaqt oladi.'}
+                </p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-                {/* Left 8 cols: Clean Structured Form */}
-                <form onSubmit={handleSubmit} className="lg:col-span-8 paper-card rounded-3xl p-5 sm:p-8 space-y-6">
-                  {/* Target Level Pills (Anonymous Mode) */}
+                {/* Left 8 cols: Modern Visual Selector Form */}
+                <form onSubmit={handleSubmit} className="lg:col-span-8 paper-card rounded-3xl p-5 sm:p-8 space-y-7">
+                  {/* STEP 1: Mode Selection Cards */}
+                  <div className="space-y-2.5">
+                    <label className="block text-sm font-bold text-[#081A33]">
+                      1. {locale === 'ru' ? 'Формат обращения' : locale === 'en' ? 'Submission Mode' : 'Murojaat formati'}
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setMode('anonymous')}
+                        className={`p-4 rounded-2xl border-2 text-left transition flex items-start gap-3.5 cursor-pointer ${
+                          mode === 'anonymous'
+                            ? 'border-[#081A33] bg-[#081A33]/[0.03] shadow-xs'
+                            : 'border-[#E3DDD1] bg-[#FCFBF8] hover:border-[#C7BFA9]'
+                        }`}
+                      >
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            mode === 'anonymous' ? 'bg-[#081A33] text-[#5EEAD4]' : 'bg-[#F5F2EB] text-[#0B7A75]'
+                          }`}
+                        >
+                          <EyeOff className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-sm text-[#081A33]">{t.modeAnonymous}</div>
+                          <div className="text-xs text-slate-500 mt-0.5 leading-snug">
+                            {locale === 'ru'
+                              ? 'Без входа и личных данных. Выдаётся секретный код.'
+                              : locale === 'en'
+                              ? 'No login or personal data. One-time secret code.'
+                              : 'Kirishsiz va shaxsiy ma’lumotsiz. Maxfiy kod beriladi.'}
+                          </div>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!user) {
+                            onOpenLogin();
+                          } else {
+                            setMode('identified');
+                            const myOrg = (meta.organizations || []).find((o) => o.id === user.organization_id);
+                            if (myOrg && myOrg.slug !== orgSlug) onSelectOrgSlug(myOrg.slug);
+                          }
+                        }}
+                        className={`p-4 rounded-2xl border-2 text-left transition flex items-start gap-3.5 cursor-pointer ${
+                          mode === 'identified'
+                            ? 'border-[#081A33] bg-[#081A33]/[0.03] shadow-xs'
+                            : 'border-[#E3DDD1] bg-[#FCFBF8] hover:border-[#C7BFA9]'
+                        }`}
+                      >
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            mode === 'identified' ? 'bg-[#081A33] text-[#5EEAD4]' : 'bg-[#F5F2EB] text-[#0B7A75]'
+                          }`}
+                        >
+                          <UserCheck className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-sm text-[#081A33]">
+                            {t.modeIdentified} {!user && <span className="text-xs font-semibold text-[#0B7A75]">({t.signIn})</span>}
+                          </div>
+                          <div className="text-xs text-slate-500 mt-0.5 leading-snug">
+                            {locale === 'ru'
+                              ? 'Ответы и уведомления приходят в личный кабинет.'
+                              : locale === 'en'
+                              ? 'Official replies appear in your personal cabinet.'
+                              : 'Javob va bildirishnomalar shaxsiy kabinetga keladi.'}
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* STEP 2: Target Level Segmented Bar (Anonymous Mode) */}
                   {mode === 'anonymous' && (meta.organizations?.length || 0) > 1 && (
-                    <div className="space-y-2">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                        {locale === 'ru' ? 'Куда направить' : locale === 'en' ? 'Target Institution' : 'Qayerga yuborish'}
+                    <div className="space-y-2.5">
+                      <label className="block text-sm font-bold text-[#081A33]">
+                        2. {locale === 'ru' ? 'Уровень / Организация' : locale === 'en' ? 'Target Level' : 'Tashkilot darajasi'}
                       </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#F5F2EB] border border-[#E3DDD1]">
                         {meta.organizations.map((o) => {
                           const active = o.slug === orgSlug;
                           const shortLabel =
                             o.slug === 'buxdu'
                               ? locale === 'ru' ? 'БухГУ' : 'BuxDU'
                               : o.slug === 'buxoro-viloyati'
-                              ? locale === 'ru' ? 'Бухарская обл.' : locale === 'en' ? 'Bukhara Region' : 'Buxoro viloyati'
-                              : locale === 'ru' ? 'Республика РУз' : locale === 'en' ? 'Republic UZ' : 'Respublika';
+                              ? locale === 'ru' ? 'Бухарская обл.' : locale === 'en' ? 'Bukhara Reg.' : 'Buxoro vil.'
+                              : locale === 'ru' ? 'Республика' : locale === 'en' ? 'Republic' : 'Respublika';
                           return (
                             <button
                               key={o.slug}
                               type="button"
                               onClick={() => onSelectOrgSlug(o.slug)}
-                              className={`px-3.5 py-2.5 rounded-xl text-sm font-bold border transition text-center cursor-pointer ${
+                              className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
                                 active
-                                  ? 'bg-[#081A33] text-white border-[#081A33] shadow-xs'
-                                  : 'bg-[#F9F7F2] text-[#081A33] border-[#E3DDD1] hover:bg-[#EFEBE0]'
+                                  ? 'bg-[#081A33] text-white shadow-xs'
+                                  : 'text-slate-700 hover:bg-white/70 hover:text-[#081A33]'
                               }`}
                             >
                               {shortLabel}
@@ -526,55 +570,71 @@ export default function PublicPortal({
                     </div>
                   )}
 
-                  {/* Category + Department + Date */}
+                  {/* STEP 3: Interactive Clickable Category Chips (No Ugly Native Dropdown!) */}
+                  <div className="space-y-2.5">
+                    <label className="block text-sm font-bold text-[#081A33]">
+                      {mode === 'anonymous' ? '3.' : '2.'} {t.categoryLabel}
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {meta.categories.map((c) => {
+                        const active = c.id === categoryId;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => setCategoryId(c.id)}
+                            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                              active
+                                ? 'bg-[#0B7A75] text-white border-[#0B7A75] shadow-xs'
+                                : 'bg-[#FCFBF8] text-[#081A33] border-[#D8D0C0] hover:border-[#0B7A75] hover:bg-[#EEF8F7]/60'
+                            }`}
+                          >
+                            {pickLocalized(c, locale)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* STEP 4: Department + Event Period */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.categoryLabel}</label>
-                      <select
-                        value={categoryId}
-                        onChange={(e) => setCategoryId(e.target.value)}
-                        className="w-full rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] focus:bg-white focus:border-[#0B7A75] focus:outline-none px-3.5 py-2.5 text-sm"
-                        required
-                      >
-                        {meta.categories.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {pickLocalized(c, locale)}
+                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.deptLabel}</label>
+                      <div className="relative">
+                        <select
+                          value={deptId}
+                          onChange={(e) => setDeptId(e.target.value)}
+                          className="w-full appearance-none rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] focus:bg-white focus:border-[#0B7A75] focus:outline-none pl-3.5 pr-10 py-2.5 text-sm text-[#081A33]"
+                        >
+                          <option value="">
+                            {locale === 'ru' ? 'Не указано' : locale === 'en' ? 'Not specified' : 'Ko‘rsatilmagan'}
                           </option>
-                        ))}
-                      </select>
+                          {meta.departments.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {pickLocalized(d, locale)}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="pointer-events-none w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2" />
+                      </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.deptLabel}</label>
-                      <select
-                        value={deptId}
-                        onChange={(e) => setDeptId(e.target.value)}
+                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.periodLabel}</label>
+                      <input
+                        type="text"
+                        value={period}
+                        onChange={(e) => setPeriod(e.target.value)}
+                        placeholder={locale === 'ru' ? 'Например: декабрь 2026' : locale === 'en' ? 'e.g., December 2026' : 'Masalan: 2026-yil dekabr'}
                         className="w-full rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] focus:bg-white focus:border-[#0B7A75] focus:outline-none px-3.5 py-2.5 text-sm"
-                      >
-                        <option value="">—</option>
-                        {meta.departments.map((d) => (
-                          <option key={d.id} value={d.id}>
-                            {pickLocalized(d, locale)}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.periodLabel}</label>
-                    <input
-                      type="text"
-                      value={period}
-                      onChange={(e) => setPeriod(e.target.value)}
-                      placeholder={locale === 'ru' ? 'Например: декабрь 2026' : locale === 'en' ? 'e.g., December 2026' : 'Masalan: 2026-yil dekabr'}
-                      className="w-full rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] focus:bg-white focus:border-[#0B7A75] focus:outline-none px-3.5 py-2.5 text-sm"
-                    />
-                  </div>
-
+                  {/* STEP 5: Description */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-sm font-semibold text-slate-700">{t.descLabel}</label>
+                      <label className="text-sm font-bold text-[#081A33]">{t.descLabel}</label>
                       <span className="text-xs font-mono text-slate-400">{description.trim().length} / 6000</span>
                     </div>
                     <textarea
@@ -590,17 +650,16 @@ export default function PublicPortal({
                       }
                       minLength={15}
                       required
-                      className="w-full rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] focus:bg-white focus:border-[#0B7A75] focus:outline-none px-3.5 py-3 text-sm leading-relaxed"
+                      className="w-full rounded-2xl border border-[#D8D0C0] bg-[#FCFBF8] focus:bg-white focus:border-[#0B7A75] focus:outline-none px-4 py-3 text-sm leading-relaxed"
                     />
                   </div>
 
-                  {/* Subtle Smart Category Suggestion if mismatched */}
                   {suggestedCatObj && (
                     <div className="p-3.5 rounded-2xl bg-[#EEF8F7] border border-[#0B7A75]/25 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2 text-xs sm:text-sm text-[#081A33]">
                         <Sparkles className="w-4 h-4 text-[#0B7A75] shrink-0" />
                         <span>
-                          {locale === 'ru' ? 'Подходящая категория:' : locale === 'en' ? 'Suggested category:' : 'Mos keluvchi toifa:'}{' '}
+                          {locale === 'ru' ? 'Похоже на категорию:' : locale === 'en' ? 'Matches category:' : 'Mos toifa:'}{' '}
                           <strong>{pickLocalized(suggestedCatObj, locale)}</strong>
                         </span>
                       </div>
@@ -609,19 +668,19 @@ export default function PublicPortal({
                         onClick={() => setCategoryId(suggestedCatObj.id)}
                         className="px-3.5 py-1.5 rounded-lg bg-[#0B7A75] hover:bg-[#096561] text-white text-xs font-bold cursor-pointer"
                       >
-                        {locale === 'ru' ? 'Применить' : locale === 'en' ? 'Apply' : 'Tanlash'}
+                        {locale === 'ru' ? 'Выбрать' : locale === 'en' ? 'Switch' : 'Tanlash'}
                       </button>
                     </div>
                   )}
 
-                  {/* Sleek File Attachment Bar */}
+                  {/* File Attachment Row */}
                   <div className="p-4 rounded-2xl bg-[#F9F7F2] border border-[#E3DDD1] flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="text-sm font-semibold text-[#081A33]">
-                        {locale === 'ru' ? 'Прикрепить файл (необязательно)' : locale === 'en' ? 'Attach evidence (optional)' : 'Dalil fayl biriktirish (ixtiyoriy)'}
+                        {locale === 'ru' ? 'Прикрепить доказательство (необязательно)' : locale === 'en' ? 'Attach file (optional)' : 'Dalil fayl biriktirish (ixtiyoriy)'}
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">
-                        PDF, PNG, JPG, TXT • {locale === 'ru' ? 'EXIF/GPS фото очищается автоматически' : locale === 'en' ? 'Photo EXIF/GPS auto-scrubbed' : 'Rasm EXIF/GPS avtomatik tozalanadi'}
+                        PDF, PNG, JPG, TXT • {locale === 'ru' ? 'Метаданные фото очищаются автоматически' : locale === 'en' ? 'Photo metadata stripped automatically' : 'Rasm metama’lumotlari avtomatik tozalanadi'}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -649,7 +708,7 @@ export default function PublicPortal({
                     </div>
                   </div>
 
-                  {/* Calm Consent & Legal Footer */}
+                  {/* Honest Mode-Specific Consent + Submit */}
                   <div className="pt-2 border-t border-[#ECE7DC] space-y-4">
                     <label className="flex items-start gap-3 text-sm text-slate-700 cursor-pointer">
                       <input
@@ -658,12 +717,22 @@ export default function PublicPortal({
                         onChange={(e) => setConsent(e.target.checked)}
                         className="mt-1 w-4 h-4 accent-[#081A33] shrink-0"
                       />
-                      <span className="leading-snug">{t.consentLabel}</span>
+                      <span className="leading-snug">
+                        {mode === 'anonymous'
+                          ? locale === 'ru'
+                            ? 'Подтверждаю, что передаю достоверные факты. Платформа не запрашивает и не сохраняет мои личные данные.'
+                            : locale === 'en'
+                            ? 'I confirm that the facts reported are accurate. This platform collects no personal data in anonymous mode.'
+                            : 'Kiritilgan faktlar haqqoniy ekanini tasdiqlayman. Anonim rejimda shaxsiy ma’lumotlarim so‘ralmaydi va saqlanmaydi.'
+                          : t.consentLabel}
+                      </span>
                     </label>
 
-                    <p className="text-xs text-slate-500 leading-relaxed bg-[#F9F7F2] rounded-xl p-3 border border-[#ECE7DC]">
-                      {legalText}
-                    </p>
+                    {mode === 'identified' && (
+                      <p className="text-xs text-slate-500 leading-relaxed bg-[#F9F7F2] rounded-xl p-3 border border-[#ECE7DC]">
+                        {legalText}
+                      </p>
+                    )}
 
                     {submitError && (
                       <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm font-semibold text-rose-800">
@@ -682,53 +751,41 @@ export default function PublicPortal({
                   </div>
                 </form>
 
-                {/* Right 4 cols: Sticky Protection & Live Completeness Sidebar */}
+                {/* Right 4 cols: Sticky Protection & Live Checklist Sidebar */}
                 <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
                   <div className="paper-card rounded-3xl overflow-hidden">
                     <img
                       src="/art/acp-secure-submit.jpg"
                       alt="Protected Intake"
-                      className="w-full h-52 object-cover border-b border-[#E3DDD1]"
+                      className="w-full h-48 object-cover border-b border-[#E3DDD1]"
                     />
                     <div className="p-6 space-y-4">
-                      {/* Live Completeness Meter */}
                       <div className="flex items-center gap-3.5 pb-4 border-b border-[#ECE7DC]">
                         <CompletenessRing score={advisory?.completeness_score ?? (description.trim().length > 0 ? 15 : 0)} size={54} />
                         <div>
                           <div className="text-sm font-bold text-[#081A33]">
-                            {locale === 'ru' ? 'Полнота обращения' : locale === 'en' ? 'Report Completeness' : 'Murojaat to‘liqligi'}
+                            {locale === 'ru' ? 'Готовность обращения' : locale === 'en' ? 'Report Readiness' : 'Murojaat tayyorligi'}
                           </div>
                           <p className="text-xs text-slate-500 mt-0.5">
-                            {locale === 'ru'
-                              ? 'Укажите отдел, период и детали для быстрой проверки.'
-                              : locale === 'en'
-                              ? 'Add department, period, and details for faster review.'
-                              : 'Tezkor tekshiruv uchun bo‘lim, sana va tafsilotlarni kiriting.'}
+                            {locale === 'ru' ? 'Чем точнее детали, тем быстрее проверка.' : locale === 'en' ? 'Clear details help speed up review.' : 'Aniq tafsilotlar tekshiruvni tezlashtiradi.'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="space-y-3 text-sm text-slate-600">
-                        <div className="flex items-start gap-2.5">
-                          <EyeOff className="w-4 h-4 text-[#0B7A75] shrink-0 mt-0.5" />
-                          <span>
-                            {locale === 'ru'
-                              ? 'Анонимный режим не требует входа и не сохраняет личные данные.'
-                              : locale === 'en'
-                              ? 'Anonymous mode requires no login and stores no identity.'
-                              : 'Anonim rejimda kirish talab qilinmaydi va shaxs yozilmaydi.'}
-                          </span>
-                        </div>
-                        <div className="flex items-start gap-2.5">
-                          <Lock className="w-4 h-4 text-[#0B7A75] shrink-0 mt-0.5" />
-                          <span>
-                            {locale === 'ru'
-                              ? 'Обращение шифруется; доступ только у уполномоченных проверяющих.'
-                              : locale === 'en'
-                              ? 'Encrypted at rest; accessible only to authorized reviewers.'
-                              : 'Matn shifrlanadi; faqat vakolatli mutaxassislar ko‘radi.'}
-                          </span>
-                        </div>
+                      {/* Live Interactive Checklist */}
+                      <div className="space-y-2 text-xs font-semibold">
+                        {[
+                          { ok: Boolean(categoryId), label: locale === 'ru' ? 'Категория выбрана' : locale === 'en' ? 'Category selected' : 'Toifa tanlandi' },
+                          { ok: Boolean(deptId), label: locale === 'ru' ? 'Подразделение указано' : locale === 'en' ? 'Department specified' : 'Bo‘lim ko‘rsatildi' },
+                          { ok: Boolean(period.trim()), label: locale === 'ru' ? 'Дата / период указаны' : locale === 'en' ? 'Date / period added' : 'Sana / davr kiritildi' },
+                          { ok: description.trim().length >= 15, label: locale === 'ru' ? 'Описание ситуации (15+ симв.)' : locale === 'en' ? 'Description (15+ chars)' : 'Holat tavsifi (15+ belgi)' },
+                          { ok: Boolean(evidenceFile), label: locale === 'ru' ? 'Файл-доказательство (опц.)' : locale === 'en' ? 'Attachment (optional)' : 'Dalil fayl (ixtiyoriy)' },
+                        ].map((row) => (
+                          <div key={row.label} className={`flex items-center gap-2 ${row.ok ? 'text-[#0B7A75]' : 'text-slate-400'}`}>
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            <span>{row.label}</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
