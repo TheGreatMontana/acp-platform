@@ -1435,7 +1435,7 @@ export default function WorkspaceApp({ user, locale, onBackToPortal }: Props) {
                 <input
                   value={newUser.full_name}
                   onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })}
-                  placeholder="F.I.Sh / Full Name"
+                  placeholder={locale === 'ru' ? 'Ф.И.О.' : locale === 'en' ? 'Full name' : 'F.I.Sh.'}
                   className="rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] px-3 py-2.5"
                 />
                 <input
@@ -1448,7 +1448,13 @@ export default function WorkspaceApp({ user, locale, onBackToPortal }: Props) {
                   type="password"
                   value={newUser.password}
                   onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                  placeholder="Parol (min 12 belgi)"
+                  placeholder={
+                    locale === 'ru'
+                      ? 'Пароль (мин. 12 символов)'
+                      : locale === 'en'
+                      ? 'Password (min 12 chars)'
+                      : 'Parol (kamida 12 belgi)'
+                  }
                   className="rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] px-3 py-2.5"
                 />
                 <select

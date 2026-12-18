@@ -604,6 +604,7 @@ export default function PublicPortal({
                         <select
                           value={deptId}
                           onChange={(e) => setDeptId(e.target.value)}
+                          style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
                           className="w-full appearance-none rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] focus:bg-white focus:border-[#0B7A75] focus:outline-none pl-3.5 pr-10 py-2.5 text-sm text-[#081A33]"
                         >
                           <option value="">
@@ -761,7 +762,17 @@ export default function PublicPortal({
                     />
                     <div className="p-6 space-y-4">
                       <div className="flex items-center gap-3.5 pb-4 border-b border-[#ECE7DC]">
-                        <CompletenessRing score={advisory?.completeness_score ?? (description.trim().length > 0 ? 15 : 0)} size={54} />
+                        <CompletenessRing
+                          score={
+                            advisory?.completeness_score ??
+                            ((categoryId ? 20 : 0) +
+                              (deptId ? 15 : 0) +
+                              (period.trim() ? 15 : 0) +
+                              (description.trim().length > 0 ? 15 : 0) +
+                              (evidenceFile ? 15 : 0))
+                          }
+                          size={54}
+                        />
                         <div>
                           <div className="text-sm font-bold text-[#081A33]">
                             {locale === 'ru' ? 'Готовность обращения' : locale === 'en' ? 'Report Readiness' : 'Murojaat tayyorligi'}
@@ -1122,10 +1133,10 @@ export default function PublicPortal({
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {locale === 'ru'
-                      ? 'Подключённые подразделения, активные риски 5×5 и планы превентивных мер'
+                      ? 'Подключённые подразделения, реестр рисков и планы превентивных мер'
                       : locale === 'en'
-                      ? 'Active departments, 5×5 risks, and preventive action plans across contours'
-                      : 'Ulangan bo‘limlar, 5×5 xavflar reyestri va profilaktika rejalari'}
+                      ? 'Active departments, risk register, and preventive action plans across contours'
+                      : 'Ulangan bo‘limlar, xavflar reyestri va profilaktika rejalari'}
                   </p>
                 </div>
 
@@ -1153,7 +1164,7 @@ export default function PublicPortal({
                       />
                       <Bar
                         dataKey="risks"
-                        name={locale === 'ru' ? 'Риски 5×5' : locale === 'en' ? '5×5 Risks' : 'Xavflar 5×5'}
+                        name={locale === 'ru' ? 'Риски' : locale === 'en' ? 'Risks' : 'Xavflar'}
                         fill="#C6862E"
                         radius={[6, 6, 0, 0]}
                         maxBarSize={36}
@@ -1176,7 +1187,7 @@ export default function PublicPortal({
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-xs bg-[#C6862E]" />
-                    {locale === 'ru' ? 'Риски 5×5' : locale === 'en' ? '5×5 Risks' : 'Xavflar 5×5'}
+                    {locale === 'ru' ? 'Риски' : locale === 'en' ? 'Risks' : 'Xavflar'}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-xs bg-[#0B7A75]" />

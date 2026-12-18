@@ -179,7 +179,7 @@ export default function LoginView({ locale, environment = 'development', onSucce
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{t.backToPortal}</span>
+              <span>{t.backToPortal.replace(/^←\s*/, '')}</span>
             </button>
 
             <div className="pt-2">
