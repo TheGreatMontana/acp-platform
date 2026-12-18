@@ -244,7 +244,7 @@ export default function App() {
         )}
       </header>
 
-      <div className="flex-1">
+      <div className="flex-1 flex flex-col">
         {loadError && (
           <div className="max-w-3xl mx-auto mt-8 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-800">
             Backend connection error: {loadError}
@@ -284,7 +284,7 @@ export default function App() {
         )}
       </div>
 
-      <footer className="mt-12 border-t border-[#E3DDD1] bg-white/60 py-5">
+      <footer className="mt-auto border-t border-[#E3DDD1] bg-white/60 py-5">
         <div className={`${shellMaxWidth} mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600`}>
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#0B7A75]" />

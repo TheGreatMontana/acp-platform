@@ -278,19 +278,19 @@ export default function PublicPortal({
   ];
 
   return (
-    <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-3 sm:py-5">
+    <div className={`w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 ${tab === 'home' ? 'flex-1 flex flex-col justify-center py-5 sm:py-8 lg:py-10' : 'py-4 sm:py-7'}`}>
       {/* ==================== HOME ==================== */}
       {tab === 'home' && (
-        <div className="space-y-5 sm:space-y-6 animate-reveal">
-          <section className="py-2 sm:py-3 lg:py-4">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        <div className="space-y-6 sm:space-y-8 lg:space-y-10 animate-reveal">
+          <section className="py-1 sm:py-2">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
               {/* Mobile-first clean visual banner on top, right column on desktop */}
               <div className="order-first lg:order-last lg:col-span-5">
                 <div className="rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E3DDD1] shadow-md sm:shadow-lg bg-[#081A33]">
                   <img
                     src="/art/acp-hero-universal.jpg"
                     alt="Modern Civic & Institutional Transparency Plaza"
-                    className="w-full h-[185px] sm:h-[310px] lg:h-[360px] object-cover"
+                    className="w-full h-[185px] sm:h-[330px] lg:h-[410px] object-cover"
                   />
                 </div>
               </div>
