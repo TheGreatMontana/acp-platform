@@ -68,7 +68,7 @@ export default function LoginView({ locale, environment = 'development', onSucce
   };
 
   return (
-    <div className="max-w-6xl mx-auto my-8 px-4 sm:px-6 lg:px-10 animate-reveal">
+    <div className="w-full max-w-6xl mx-auto my-8 px-4 sm:px-6 lg:px-10 animate-reveal">
       <div className="paper-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* Left Architectural Showcase Column */}
         <div className="lg:col-span-5 relative bg-[#081A33] text-white p-8 flex flex-col justify-between overflow-hidden">

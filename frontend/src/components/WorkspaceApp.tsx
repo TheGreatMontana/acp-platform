@@ -18,7 +18,6 @@ import {
   Sparkles,
   GitBranch,
   Flame,
-  ArrowLeft,
   Link2,
   Menu,
   X,
@@ -213,7 +212,7 @@ export default function WorkspaceApp({ user, locale, onBackToPortal }: Props) {
     .toUpperCase();
 
   return (
-    <div className="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col lg:flex-row gap-6">
+    <div className="w-full max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col lg:flex-row gap-6">
       {/* Architectural Deep-Cobalt Sidebar */}
       <aside className="lg:w-64 xl:w-72 shrink-0 space-y-4">
         <div className="relative rounded-2xl bg-[#081A33] text-white p-5 overflow-hidden shadow-md border border-[#1A3354]">
@@ -277,9 +276,8 @@ export default function WorkspaceApp({ user, locale, onBackToPortal }: Props) {
 
         <button
           onClick={onBackToPortal}
-          className="w-full py-2.5 rounded-2xl bg-white/70 hover:bg-white border border-[#E3DDD1] text-xs font-bold text-slate-700 hover:text-[#081A33] inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+          className="w-full py-2.5 rounded-2xl bg-white/70 hover:bg-white border border-[#E3DDD1] text-xs font-bold text-slate-700 hover:text-[#081A33] inline-flex items-center justify-center transition cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
           <span>{t.backToPortal}</span>
         </button>
       </aside>

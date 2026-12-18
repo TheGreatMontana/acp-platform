@@ -95,9 +95,9 @@ export default function App() {
         </div>
       )}
 
-      {/* Clean Institutional Header with Desktop Nav & Mobile Burger Drawer */}
+      {/* Clean Institutional Header with Fixed 3-Column Desktop Grid (Zero Shift on Language Switch!) */}
       <header className="sticky top-0 z-40 bg-[#081A33]/98 backdrop-blur text-white border-b border-[#1A3354]">
-        <div className={`${shellMaxWidth} mx-auto px-4 sm:px-6 lg:px-10 h-[62px] sm:h-[72px] flex items-center justify-between gap-3`}>
+        <div className={`${shellMaxWidth} w-full mx-auto px-4 sm:px-6 lg:px-10 h-[62px] sm:h-[72px] flex lg:grid lg:grid-cols-[240px_1fr_300px] items-center justify-between gap-3`}>
           {/* Brand: ACP */}
           <button
             onClick={() => openPublicTab('home')}
@@ -110,15 +110,15 @@ export default function App() {
             </div>
           </button>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1">
+          {/* Desktop Navigation Links — Centered in Fixed Column */}
+          <nav className="hidden lg:flex items-center justify-center gap-1">
             {navLinks.map((item) => {
               const active = view === 'public' && publicTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => openPublicTab(item.id)}
-                  className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition cursor-pointer ${
                     active
                       ? 'bg-white/15 text-white'
                       : 'text-slate-300 hover:text-white hover:bg-white/[0.07]'
@@ -130,14 +130,14 @@ export default function App() {
             })}
           </nav>
 
-          {/* Right Controls + Mobile Burger */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex rounded-full bg-white/10 p-1 text-xs font-bold border border-white/10">
+          {/* Right Controls + Mobile Burger — Right-Aligned with Fixed Button Width */}
+          <div className="flex items-center justify-end gap-2.5">
+            <div className="flex rounded-full bg-white/10 p-1 text-xs font-bold border border-white/10 shrink-0">
               {(['uz', 'ru', 'en'] as Locale[]).map((l) => (
                 <button
                   key={l}
                   onClick={() => setLocale(l)}
-                  className={`px-2.5 sm:px-3 py-1 rounded-full uppercase transition cursor-pointer ${
+                  className={`w-9 py-1 rounded-full uppercase text-center transition cursor-pointer ${
                     locale === l
                       ? 'bg-[#F5F2EB] text-[#081A33]'
                       : 'text-slate-300 hover:text-white'
@@ -148,20 +148,20 @@ export default function App() {
               ))}
             </div>
 
-            {/* Desktop Auth Buttons */}
-            <div className="hidden md:flex items-center gap-2">
+            {/* Desktop Auth Buttons (Fixed min-w so UZ/RU/EN never shifts!) */}
+            <div className="hidden md:flex items-center gap-2 shrink-0">
               {user ? (
                 <>
                   <button
                     onClick={() => setView(view === 'workspace' ? 'public' : 'workspace')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B7A75] hover:bg-[#096561] text-white text-sm font-semibold transition cursor-pointer"
+                    className="min-w-[126px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#0B7A75] hover:bg-[#096561] text-white text-sm font-semibold whitespace-nowrap transition cursor-pointer"
                   >
                     <span>{view === 'workspace' ? t.navHome : t.workspace}</span>
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-4 h-4 shrink-0" />
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="p-2.5 rounded-full bg-white/10 hover:bg-rose-500/20 border border-white/10 transition cursor-pointer"
+                    className="p-2.5 rounded-full bg-white/10 hover:bg-rose-500/20 border border-white/10 transition cursor-pointer shrink-0"
                     title={t.signOut}
                   >
                     <LogOut className="w-4 h-4" />
@@ -170,9 +170,9 @@ export default function App() {
               ) : (
                 <button
                   onClick={() => setView('login')}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F5F2EB] text-[#081A33] hover:bg-white text-sm font-bold transition cursor-pointer"
+                  className="min-w-[116px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#F5F2EB] text-[#081A33] hover:bg-white text-sm font-bold whitespace-nowrap transition cursor-pointer"
                 >
-                  <Lock className="w-4 h-4 text-[#0B7A75]" />
+                  <Lock className="w-4 h-4 text-[#0B7A75] shrink-0" />
                   <span>{t.signIn}</span>
                 </button>
               )}

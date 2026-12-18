@@ -301,29 +301,29 @@ export default function PublicPortal({
                   <span>{t.brandSub}</span>
                 </div>
 
-                <h1 className="text-[28px] sm:text-4xl lg:text-[2.85rem] font-extrabold text-[#081A33] tracking-tight leading-[1.12]">
+                <h1 className="text-[28px] sm:text-4xl lg:text-[2.85rem] font-extrabold text-[#081A33] tracking-tight leading-[1.12] lg:min-h-[2.3em]">
                   {t.heroTitle}
                 </h1>
 
-                <p className="text-[15px] sm:text-base lg:text-lg text-slate-600 leading-relaxed max-w-3xl">
+                <p className="text-[15px] sm:text-base lg:text-lg text-slate-600 leading-relaxed max-w-3xl lg:min-h-[3.2em]">
                   {t.heroSub}
                 </p>
 
-                {/* Full-width thumb-friendly buttons on mobile, inline on desktop */}
+                {/* Full-width thumb-friendly buttons on mobile, fixed min-width on desktop */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                   <button
                     onClick={() => setTab('submit')}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#081A33] hover:bg-[#102A4C] text-white text-sm sm:text-base font-bold transition shadow-sm cursor-pointer"
+                    className="w-full sm:w-auto sm:min-w-[210px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#081A33] hover:bg-[#102A4C] text-white text-sm sm:text-base font-bold transition shadow-sm cursor-pointer"
                   >
                     <span>{t.ctaSubmit}</span>
-                    <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
+                    <ArrowRight className="w-4 h-4 text-[#5EEAD4] shrink-0" />
                   </button>
 
                   <button
                     onClick={() => setTab('track')}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-[#EAE3D2] text-[#081A33] border border-[#D8CFC0] text-sm sm:text-base font-bold transition cursor-pointer"
+                    className="w-full sm:w-auto sm:min-w-[210px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-[#EAE3D2] text-[#081A33] border border-[#D8CFC0] text-sm sm:text-base font-bold transition cursor-pointer"
                   >
-                    <Search className="w-4 h-4 text-[#0B7A75]" />
+                    <Search className="w-4 h-4 text-[#0B7A75] shrink-0" />
                     <span>{t.ctaTrack}</span>
                   </button>
                 </div>
