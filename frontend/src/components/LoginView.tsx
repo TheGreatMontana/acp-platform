@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, ShieldCheck, ArrowLeft, KeyRound, CheckCircle2 } from 'lucide-react';
+import { Lock, ShieldCheck, ArrowLeft, KeyRound, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
 import { api } from '../api/client';
 import { type Locale, UI_TEXT } from '../i18n/translations';
 import { GirihStarWatermark } from './ArtShapes';
@@ -11,15 +11,108 @@ interface Props {
   onCancel: () => void;
 }
 
-const DEV_ACCOUNTS = [
-  { roleTag: 'Student', label: 'Talaba / Студент БухГУ (без MFA)', email: 'student@demo.buxdu.uz', pass: 'StudentPass123!' },
-  { roleTag: 'Caseworker', label: 'Ijrochi / Исполнитель БухГУ (без MFA)', email: 'caseworker@demo.buxdu.uz', pass: 'Caseworker123!' },
-  { roleTag: 'BuxDU Unit', label: 'Комплаенс-отдел БухГУ (MFA)', email: 'unit@demo.buxdu.uz', pass: 'UnitOfficer123!' },
-  { roleTag: 'Rectorate', label: 'Руководство / Ректорат (MFA)', email: 'rector@demo.buxdu.uz', pass: 'Management123!' },
-  { roleTag: 'SysAdmin', label: 'Системный администратор (MFA)', email: 'admin@demo.buxdu.uz', pass: 'SysAdmin123!' },
-  { roleTag: 'Auditor', label: 'Независимый аудитор (MFA)', email: 'auditor@demo.buxdu.uz', pass: 'SysAuditor123!' },
-  { roleTag: 'Buxoro Reg', label: 'Контур Бухарской области (MFA)', email: 'region.unit@demo.buxoro.uz', pass: 'UnitOfficer123!' },
-  { roleTag: 'Republic UZ', label: 'Республиканский контур РУз (MFA)', email: 'republic.unit@demo.gov.uz', pass: 'UnitOfficer123!' },
+interface DevAccount {
+  id: string;
+  email: string;
+  pass: string;
+  primary?: boolean;
+  title: Record<Locale, string>;
+  desc: Record<Locale, string>;
+}
+
+const DEV_ACCOUNTS: DevAccount[] = [
+  {
+    id: 'student',
+    primary: true,
+    email: 'student@demo.buxdu.uz',
+    pass: 'StudentPass123!',
+    title: { uz: 'Talaba', ru: 'Студент', en: 'Student' },
+    desc: {
+      uz: 'Shaxsiy kabinet va murojaatlar',
+      ru: 'Личный кабинет и обращения',
+      en: 'Personal cabinet & reports',
+    },
+  },
+  {
+    id: 'unit',
+    primary: true,
+    email: 'unit@demo.buxdu.uz',
+    pass: 'UnitOfficer123!',
+    title: { uz: 'Komplayens bo‘limi', ru: 'Комплаенс-отдел', en: 'Compliance Unit' },
+    desc: {
+      uz: 'Ishlarni taqsimlash va xavflar (MFA)',
+      ru: 'Разбор дел и риски (MFA)',
+      en: 'Case triage & risks (MFA)',
+    },
+  },
+  {
+    id: 'caseworker',
+    primary: true,
+    email: 'caseworker@demo.buxdu.uz',
+    pass: 'Caseworker123!',
+    title: { uz: 'Mas’ul ijrochi', ru: 'Исполнитель', en: 'Caseworker' },
+    desc: {
+      uz: 'Biriktirilgan murojaatlar bilan ishlash',
+      ru: 'Работа с назначенными делами',
+      en: 'Assigned case handling',
+    },
+  },
+  {
+    id: 'rector',
+    primary: true,
+    email: 'rector@demo.buxdu.uz',
+    pass: 'Management123!',
+    title: { uz: 'Rahbariyat', ru: 'Руководство', en: 'Management' },
+    desc: {
+      uz: 'Faqat umumiy tahlil va hisobotlar (MFA)',
+      ru: 'Только сводная аналитика (MFA)',
+      en: 'Aggregated analytics only (MFA)',
+    },
+  },
+  {
+    id: 'admin',
+    email: 'admin@demo.buxdu.uz',
+    pass: 'SysAdmin123!',
+    title: { uz: 'Tizim administratori', ru: 'Системный админ', en: 'System Admin' },
+    desc: {
+      uz: 'Foydalanuvchilar va bo‘limlar (MFA)',
+      ru: 'Пользователи и отделы (MFA)',
+      en: 'Users & departments (MFA)',
+    },
+  },
+  {
+    id: 'auditor',
+    email: 'auditor@demo.buxdu.uz',
+    pass: 'SysAuditor123!',
+    title: { uz: 'Mustaqil auditor', ru: 'Независимый аудитор', en: 'Independent Auditor' },
+    desc: {
+      uz: 'Audit jurnali va yaxlitlik tekshiruvi (MFA)',
+      ru: 'Журнал аудита и проверка хэшей (MFA)',
+      en: 'Audit log & integrity check (MFA)',
+    },
+  },
+  {
+    id: 'region',
+    email: 'region.unit@demo.buxoro.uz',
+    pass: 'UnitOfficer123!',
+    title: { uz: 'Buxoro viloyati', ru: 'Бухарская область', en: 'Bukhara Region' },
+    desc: {
+      uz: 'Viloyat komplayens konturi (MFA)',
+      ru: 'Региональный контур (MFA)',
+      en: 'Regional compliance contour (MFA)',
+    },
+  },
+  {
+    id: 'republic',
+    email: 'republic.unit@demo.gov.uz',
+    pass: 'UnitOfficer123!',
+    title: { uz: 'Respublika darajasi', ru: 'Республиканский уровень', en: 'Republic Level' },
+    desc: {
+      uz: 'O‘zbekiston Respublikasi konturi (MFA)',
+      ru: 'Контур Республики Узбекистан (MFA)',
+      en: 'National compliance contour (MFA)',
+    },
+  },
 ];
 
 export default function LoginView({ locale, environment = 'development', onSuccess, onCancel }: Props) {
@@ -31,6 +124,10 @@ export default function LoginView({ locale, environment = 'development', onSucce
   const [mfaCode, setMfaCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showMoreRoles, setShowMoreRoles] = useState(false);
+
+  const primaryAccounts = DEV_ACCOUNTS.filter((a) => a.primary);
+  const extraAccounts = DEV_ACCOUNTS.filter((a) => !a.primary);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -231,12 +328,33 @@ export default function LoginView({ locale, environment = 'development', onSucce
           )}
 
           {environment !== 'production' && (
-            <div className="pt-5 border-t border-[#ECE7DC]">
-              <div className="text-xs font-bold text-[#9A651E] mb-2.5">
-                {t.devAccountsTitle}
+            <div className="pt-5 border-t border-[#ECE7DC] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#9A651E]">{t.devAccountsTitle}</span>
+                <button
+                  type="button"
+                  onClick={() => setShowMoreRoles((v) => !v)}
+                  className="text-xs font-semibold text-slate-500 hover:text-[#081A33] inline-flex items-center gap-1 cursor-pointer transition"
+                >
+                  <span>
+                    {showMoreRoles
+                      ? locale === 'ru'
+                        ? 'Скрыть остальные'
+                        : locale === 'en'
+                        ? 'Hide extra roles'
+                        : 'Qo‘shimcha rollarni yashirish'
+                      : locale === 'ru'
+                      ? `Ещё роли (${extraAccounts.length})`
+                      : locale === 'en'
+                      ? `More roles (${extraAccounts.length})`
+                      : `Boshqa rollar (${extraAccounts.length})`}
+                  </span>
+                  {showMoreRoles ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                </button>
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {DEV_ACCOUNTS.map((acc) => (
+                {(showMoreRoles ? DEV_ACCOUNTS : primaryAccounts).map((acc) => (
                   <button
                     key={acc.email}
                     type="button"
@@ -245,15 +363,14 @@ export default function LoginView({ locale, environment = 'development', onSucce
                       setEmail(acc.email);
                       setPassword(acc.pass);
                     }}
-                    className="text-left p-3 rounded-xl bg-[#F9F7F2] hover:bg-[#F0ECE1] border border-[#E3DDD1] transition group cursor-pointer"
+                    className={`text-left p-3 rounded-xl border transition group cursor-pointer ${
+                      email === acc.email
+                        ? 'bg-[#EAF5F4] border-[#0B7A75]'
+                        : 'bg-[#F9F7F2] hover:bg-[#F0ECE1] border-[#E3DDD1]'
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#081A33]/10 text-[#081A33] group-hover:bg-[#081A33] group-hover:text-white transition">
-                        {acc.roleTag}
-                      </span>
-                      <span className="text-xs font-mono text-slate-500 truncate">{acc.email.split('@')[0]}</span>
-                    </div>
-                    <div className="text-xs font-semibold text-slate-700 mt-1.5 truncate">{acc.label}</div>
+                    <div className="text-xs font-extrabold text-[#081A33] truncate">{acc.title[locale]}</div>
+                    <div className="text-xs text-slate-600 mt-0.5 truncate">{acc.desc[locale]}</div>
                   </button>
                 ))}
               </div>
