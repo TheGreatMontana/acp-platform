@@ -1,0 +1,27 @@
+# Legacy prototype folders & archives (NEVER commit — contain old tokens/artifacts)
+ai_anticorrupt_v2/
+unishield-ai/
+*.zip
+*.pptx
+ShaffofOTM_Demo.html
+build_presentation.py
+build_v2_presentation.py
+HIMOYA_REJASI.md
+UACP_FULL_PROJECT_FOR_GPT_AUDIT.txt
+
+# Runtime databases, private storage, secrets & caches
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.local
+backend/storage_private/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+
+# Node & Frontend build outputs
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+Thumbs.db

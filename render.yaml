@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: acp-platform
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: UACP_ENV
+        value: development
+      - key: UACP_COOKIE_SECURE
+        value: "true"
+      - key: UACP_SECRET_KEY
+        generateValue: true

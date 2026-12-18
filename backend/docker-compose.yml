@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-uacp}
+      POSTGRES_USER: ${POSTGRES_USER:-uacp_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - uacp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-uacp_user} -d ${POSTGRES_DB:-uacp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      UACP_ENV: ${UACP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-uacp_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-uacp}
+      UACP_SECRET_KEY: ${UACP_SECRET_KEY:?Set UACP_SECRET_KEY in .env}
+      UACP_ENCRYPTION_KEY: ${UACP_ENCRYPTION_KEY:?Set UACP_ENCRYPTION_KEY in .env}
+      UACP_STORAGE_DIR: /var/lib/uacp/storage_private
+    ports:
+      - "8000:8000"
+    volumes:
+      - uacp_storage:/var/lib/uacp/storage_private
+
+volumes:
+  uacp_pgdata:
+  uacp_storage:

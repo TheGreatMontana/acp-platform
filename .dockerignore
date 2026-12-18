@@ -1,0 +1,13 @@
+node_modules
+dist
+__pycache__
+.pytest_cache
+*.db
+*.zip
+*.pptx
+*.txt
+ai_anticorrupt_v2
+unishield-ai
+backend/storage_private
+.git
+.env

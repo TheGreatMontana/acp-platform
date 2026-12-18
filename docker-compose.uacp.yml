@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-uacp}
+      POSTGRES_USER: ${POSTGRES_USER:-uacp_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - uacp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-uacp_user} -d ${POSTGRES_DB:-uacp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      UACP_ENV: ${UACP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-uacp_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-uacp}
+      UACP_SECRET_KEY: ${UACP_SECRET_KEY:?Set strong 32+ char UACP_SECRET_KEY}
+      UACP_ENCRYPTION_KEY: ${UACP_ENCRYPTION_KEY:?Set Fernet UACP_ENCRYPTION_KEY}
+      UACP_COOKIE_SECURE: ${UACP_COOKIE_SECURE:-true}
+      UACP_LEGAL_NOTICES_APPROVED: ${UACP_LEGAL_NOTICES_APPROVED:-false}
+      UACP_PUBLIC_STATS_MIN_K: ${UACP_PUBLIC_STATS_MIN_K:-5}
+      FEATURE_CONFIDENTIAL_MODE: "false"
+      UACP_STORAGE_DIR: /var/lib/uacp/storage_private
+      UACP_CORS_ORIGINS: ${UACP_CORS_ORIGINS:-https://uacp.buxdu.uz}
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    volumes:
+      - uacp_storage:/var/lib/uacp/storage_private
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  uacp_pgdata:
+  uacp_storage:
