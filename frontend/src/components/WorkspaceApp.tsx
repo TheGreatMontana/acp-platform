@@ -80,6 +80,7 @@ export default function WorkspaceApp({ user, locale, onBackToPortal }: Props) {
 
   // Risk Create state
   const [risks, setRisks] = useState<any[]>([]);
+  const [showAddRisk, setShowAddRisk] = useState(false);
   const [newRisk, setNewRisk] = useState({
     department_id: '',
     process_name: '',
@@ -940,190 +941,308 @@ export default function WorkspaceApp({ user, locale, onBackToPortal }: Props) {
           </div>
         )}
 
-        {/* ==================== RISK REGISTER + INTERACTIVE 5x5 HEATMAP ==================== */}
-        {tab === 'risks' && (
-          <div className="space-y-5 animate-reveal">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              {/* Interactive 5x5 L7 Risk Matrix Visual */}
-              <div className="lg:col-span-5 paper-card rounded-3xl p-6 space-y-3">
-                <div>
-                  <span className="font-editorial italic text-base text-[#9A651E]">L7 Methodology</span>
-                  <h3 className="text-sm font-extrabold text-[#081A33]">
-                    {locale === 'ru'
-                      ? 'Интерактивная матрица рисков 5×5'
-                      : locale === 'en'
-                      ? 'Interactive 5×5 Risk Heatmap'
-                      : '5×5 Xavflar matritsasi'}
-                  </h3>
+        {/* ==================== RISK REGISTER ==================== */}
+        {tab === 'risks' && (() => {
+          const highCount = risks.filter((r) => r.latest_assessment?.overall_level === 'high').length;
+          const otherCount = risks.length - highCount;
+          const previewScore = newRisk.probability_score * newRisk.impact_score;
+          const previewLevel = previewScore >= 13 ? 'high' : previewScore >= 6 ? 'medium' : 'low';
+
+          return (
+            <div className="space-y-5 animate-reveal">
+              {/* Summary row */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="paper-card rounded-2xl p-5">
+                  <div className="text-xs font-semibold text-slate-500">
+                    {locale === 'ru' ? 'Всего рисков в реестре' : locale === 'en' ? 'Total Risks' : 'Reyestrdagi jami xavflar'}
+                  </div>
+                  <div className="text-3xl font-extrabold text-[#081A33] mt-1 font-mono">{risks.length}</div>
                 </div>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {[5, 4, 3, 2, 1].map((prob) =>
-                    [1, 2, 3, 4, 5].map((imp) => {
-                      const score = prob * imp;
-                      const activeCell =
-                        newRisk.probability_score === prob && newRisk.impact_score === imp;
-                      const cellColor =
-                        score >= 13
-                          ? 'bg-rose-100/90 text-rose-900 border-rose-300'
-                          : score >= 6
-                          ? 'bg-amber-100/80 text-amber-900 border-amber-300'
-                          : 'bg-emerald-100/80 text-emerald-900 border-emerald-300';
-                      return (
-                        <button
-                          key={`${prob}-${imp}`}
-                          type="button"
-                          onClick={() =>
-                            has('risks.manage') &&
-                            setNewRisk({ ...newRisk, probability_score: prob, impact_score: imp })
-                          }
-                          className={`h-11 rounded-xl border font-mono text-xs font-extrabold flex items-center justify-center transition cursor-pointer ${cellColor} ${
-                            activeCell ? 'ring-2 ring-[#081A33] scale-105 shadow-sm' : 'opacity-85 hover:opacity-100'
-                          }`}
-                          title={`P=${prob} × I=${imp} = ${score}`}
-                        >
-                          {score}
-                        </button>
-                      );
-                    })
-                  )}
+                <div className="paper-card rounded-2xl p-5">
+                  <div className="text-xs font-semibold text-rose-700">
+                    {locale === 'ru' ? 'Высокий риск (13–25)' : locale === 'en' ? 'High Risk (13–25)' : 'Yuqori xavf (13–25)'}
+                  </div>
+                  <div className="text-3xl font-extrabold text-rose-700 mt-1 font-mono">{highCount}</div>
                 </div>
-                <div className="flex justify-between text-[10px] font-mono text-slate-500 pt-1">
-                  <span>1–5 Low</span>
-                  <span>6–12 Medium</span>
-                  <span>13–25 High</span>
+                <div className="paper-card rounded-2xl p-5">
+                  <div className="text-xs font-semibold text-[#0B7A75]">
+                    {locale === 'ru' ? 'Средний и низкий (1–12)' : locale === 'en' ? 'Medium & Low (1–12)' : 'O‘rta va past (1–12)'}
+                  </div>
+                  <div className="text-3xl font-extrabold text-[#0B7A75] mt-1 font-mono">{otherCount}</div>
                 </div>
               </div>
 
-              {/* Add Risk Form */}
-              {has('risks.manage') && (
-                <div className="lg:col-span-7 paper-card rounded-3xl p-6 space-y-3">
-                  <div className="text-sm font-extrabold text-[#081A33] flex items-center gap-1.5">
-                    <Plus className="w-4 h-4 text-[#0B7A75]" />
-                    {locale === 'ru'
-                      ? 'Добавить риск в реестр'
-                      : locale === 'en'
-                      ? 'Add Corruption Risk'
-                      : 'Yangi xavf qo‘shish'}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <input
-                      value={newRisk.process_name}
-                      onChange={(e) => setNewRisk({ ...newRisk, process_name: e.target.value })}
-                      placeholder="Jarayon nomi / Process"
-                      className="rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] px-3 py-2"
-                    />
-                    <input
-                      value={newRisk.risk_category}
-                      onChange={(e) => setNewRisk({ ...newRisk, risk_category: e.target.value })}
-                      placeholder="Xavf toifasi / Category"
-                      className="rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] px-3 py-2"
-                    />
-                    <input
-                      value={newRisk.description}
-                      onChange={(e) => setNewRisk({ ...newRisk, description: e.target.value })}
-                      placeholder="Tavsif (min 10 belgi)"
-                      className="rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] px-3 py-2 sm:col-span-2"
-                    />
-                    <input
-                      value={newRisk.root_cause}
-                      onChange={(e) => setNewRisk({ ...newRisk, root_cause: e.target.value })}
-                      placeholder="Sababi / Root cause"
-                      className="rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] px-3 py-2"
-                    />
-                    <input
-                      value={newRisk.potential_impact}
-                      onChange={(e) => setNewRisk({ ...newRisk, potential_impact: e.target.value })}
-                      placeholder="Oqibati / Impact"
-                      className="rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] px-3 py-2"
-                    />
-                    <div className="flex items-center gap-2">
-                      <label className="font-bold">P:</label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={5}
-                        value={newRisk.probability_score}
-                        onChange={(e) => setNewRisk({ ...newRisk, probability_score: Number(e.target.value) })}
-                        className="w-14 rounded-lg border border-[#D8D0C0] px-2 py-1 font-mono"
-                      />
-                      <label className="font-bold">I:</label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={5}
-                        value={newRisk.impact_score}
-                        onChange={(e) => setNewRisk({ ...newRisk, impact_score: Number(e.target.value) })}
-                        className="w-14 rounded-lg border border-[#D8D0C0] px-2 py-1 font-mono"
-                      />
-                      <span className="font-mono font-extrabold text-[#081A33]">
-                        = {newRisk.probability_score * newRisk.impact_score}
-                      </span>
-                    </div>
-                    <input
-                      value={newRisk.rationale}
-                      onChange={(e) => setNewRisk({ ...newRisk, rationale: e.target.value })}
-                      placeholder="Baholash asosi / Rationale"
-                      className="rounded-xl border border-[#D8D0C0] bg-[#FCFBF8] px-3 py-2"
-                    />
-                  </div>
-                  <button
-                    onClick={async () => {
-                      try {
-                        await api.createRisk({ ...newRisk, department_id: newRisk.department_id || null });
-                        setNewRisk({
-                          department_id: '',
-                          process_name: '',
-                          risk_category: '',
-                          description: '',
-                          root_cause: '',
-                          potential_impact: '',
-                          probability_score: 3,
-                          impact_score: 3,
-                          rationale: '',
-                        });
-                        notify('Risk added to register.');
-                        setRisks(await api.listRisks());
-                      } catch (e: any) {
-                        notify(e.message, true);
-                      }
-                    }}
-                    className="px-5 py-2.5 rounded-xl bg-[#081A33] hover:bg-[#102A4C] text-white text-xs font-bold cursor-pointer"
-                  >
-                    {t.addBtn}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div className="paper-card rounded-3xl p-6 sm:p-8 space-y-4">
-              <h2 className="text-xl font-extrabold text-[#081A33]">{t.risksTitle}</h2>
-              {risks.map((r) => (
-                <div
-                  key={r.id}
-                  className="p-4 rounded-2xl border border-[#E3DDD1] bg-[#FCFBF8] flex items-start justify-between gap-4"
-                >
+              {/* Risk Register Main Card */}
+              <div className="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <div className="font-extrabold text-sm text-[#081A33]">{r.process_name}</div>
-                    <div className="text-xs text-slate-600 mt-1 leading-relaxed">{r.description}</div>
+                    <h2 className="text-xl font-extrabold text-[#081A33]">{t.risksTitle}</h2>
+                    <p className="text-sm text-slate-500 mt-1">
+                      {locale === 'ru'
+                        ? 'Уязвимые процессы и причины коррупционных рисков, которые контролируются превентивно.'
+                        : locale === 'en'
+                        ? 'Vulnerable institutional processes and root causes monitored preventively.'
+                        : 'Korrupsiya xavfi yuqori bo‘lgan jarayonlar va ularning sabablari oldindan nazorat qilinadi.'}
+                    </p>
                   </div>
-                  {r.latest_assessment && (
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-extrabold shrink-0 ${
-                        r.latest_assessment.overall_level === 'high'
-                          ? 'bg-rose-100 text-rose-800'
-                          : r.latest_assessment.overall_level === 'medium'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-emerald-100 text-emerald-800'
-                      }`}
+
+                  {has('risks.manage') && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddRisk((v) => !v)}
+                      className="px-4 py-2.5 rounded-xl bg-[#081A33] hover:bg-[#102A4C] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition"
                     >
-                      {tRiskLevel(r.latest_assessment.overall_level, locale)} ({r.latest_assessment.total_score})
-                    </span>
+                      {showAddRisk ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                      {showAddRisk
+                        ? locale === 'ru'
+                          ? 'Закрыть форму'
+                          : locale === 'en'
+                          ? 'Close'
+                          : 'Yopish'
+                        : locale === 'ru'
+                        ? 'Добавить риск'
+                        : locale === 'en'
+                        ? 'Add Risk'
+                        : 'Yangi xavf qo‘shish'}
+                    </button>
                   )}
                 </div>
-              ))}
+
+                {/* Collapsible Add Risk Form (only for risks.manage) */}
+                {has('risks.manage') && showAddRisk && (
+                  <div className="p-5 rounded-2xl bg-[#F9F7F2] border border-[#E3DDD1] space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                      <input
+                        value={newRisk.process_name}
+                        onChange={(e) => setNewRisk({ ...newRisk, process_name: e.target.value })}
+                        placeholder={
+                          locale === 'ru' ? 'Название процесса' : locale === 'en' ? 'Process name' : 'Jarayon nomi'
+                        }
+                        className="rounded-xl border border-[#D8D0C0] bg-white px-3.5 py-2.5 text-sm"
+                      />
+                      <input
+                        value={newRisk.risk_category}
+                        onChange={(e) => setNewRisk({ ...newRisk, risk_category: e.target.value })}
+                        placeholder={
+                          locale === 'ru' ? 'Категория риска' : locale === 'en' ? 'Risk category' : 'Xavf toifasi'
+                        }
+                        className="rounded-xl border border-[#D8D0C0] bg-white px-3.5 py-2.5 text-sm"
+                      />
+                      <input
+                        value={newRisk.description}
+                        onChange={(e) => setNewRisk({ ...newRisk, description: e.target.value })}
+                        placeholder={
+                          locale === 'ru'
+                            ? 'Описание риска (минимум 10 символов)'
+                            : locale === 'en'
+                            ? 'Risk description (min 10 chars)'
+                            : 'Xavf tavsifi (kamida 10 belgi)'
+                        }
+                        className="rounded-xl border border-[#D8D0C0] bg-white px-3.5 py-2.5 text-sm md:col-span-2"
+                      />
+                      <input
+                        value={newRisk.root_cause}
+                        onChange={(e) => setNewRisk({ ...newRisk, root_cause: e.target.value })}
+                        placeholder={
+                          locale === 'ru' ? 'Причина возникновения' : locale === 'en' ? 'Root cause' : 'Kelib chiqish sababi'
+                        }
+                        className="rounded-xl border border-[#D8D0C0] bg-white px-3.5 py-2.5 text-sm"
+                      />
+                      <input
+                        value={newRisk.potential_impact}
+                        onChange={(e) => setNewRisk({ ...newRisk, potential_impact: e.target.value })}
+                        placeholder={
+                          locale === 'ru' ? 'Возможные последствия' : locale === 'en' ? 'Potential impact' : 'Ehtimoliy oqibati'
+                        }
+                        className="rounded-xl border border-[#D8D0C0] bg-white px-3.5 py-2.5 text-sm"
+                      />
+                      <input
+                        value={newRisk.rationale}
+                        onChange={(e) => setNewRisk({ ...newRisk, rationale: e.target.value })}
+                        placeholder={
+                          locale === 'ru'
+                            ? 'Обоснование оценки'
+                            : locale === 'en'
+                            ? 'Assessment rationale'
+                            : 'Baholash asosi'
+                        }
+                        className="rounded-xl border border-[#D8D0C0] bg-white px-3.5 py-2.5 text-sm md:col-span-2"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                      <div className="flex flex-wrap items-center gap-5 text-xs">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-slate-600">
+                            {locale === 'ru' ? 'Вероятность:' : locale === 'en' ? 'Probability:' : 'Ehtimollik:'}
+                          </span>
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => setNewRisk({ ...newRisk, probability_score: n })}
+                              className={`w-8 h-8 rounded-lg font-mono font-bold transition cursor-pointer ${
+                                newRisk.probability_score === n
+                                  ? 'bg-[#081A33] text-white'
+                                  : 'bg-white border border-[#D8D0C0] text-slate-700 hover:bg-[#EFECE4]'
+                              }`}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-slate-600">
+                            {locale === 'ru' ? 'Влияние:' : locale === 'en' ? 'Impact:' : 'Ta’sir:'}
+                          </span>
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => setNewRisk({ ...newRisk, impact_score: n })}
+                              className={`w-8 h-8 rounded-lg font-mono font-bold transition cursor-pointer ${
+                                newRisk.impact_score === n
+                                  ? 'bg-[#081A33] text-white'
+                                  : 'bg-white border border-[#D8D0C0] text-slate-700 hover:bg-[#EFECE4]'
+                              }`}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+
+                        <span
+                          className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${
+                            previewLevel === 'high'
+                              ? 'bg-rose-100 text-rose-800'
+                              : previewLevel === 'medium'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {tRiskLevel(previewLevel, locale)} • {previewScore}/25
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await api.createRisk({ ...newRisk, department_id: newRisk.department_id || null });
+                            setNewRisk({
+                              department_id: '',
+                              process_name: '',
+                              risk_category: '',
+                              description: '',
+                              root_cause: '',
+                              potential_impact: '',
+                              probability_score: 3,
+                              impact_score: 3,
+                              rationale: '',
+                            });
+                            setShowAddRisk(false);
+                            notify(
+                              locale === 'ru'
+                                ? 'Риск добавлен в реестр.'
+                                : locale === 'en'
+                                ? 'Risk added to register.'
+                                : 'Xavf reyestrga qo‘shildi.'
+                            );
+                            setRisks(await api.listRisks());
+                          } catch (e: any) {
+                            notify(e.message, true);
+                          }
+                        }}
+                        className="px-5 py-2.5 rounded-xl bg-[#0B7A75] hover:bg-[#096661] text-white text-xs font-bold cursor-pointer transition"
+                      >
+                        {t.addBtn}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Risk Cards */}
+                {risks.length === 0 ? (
+                  <div className="p-8 rounded-2xl border border-dashed border-[#D8D0C0] text-center text-sm text-slate-500">
+                    {locale === 'ru'
+                      ? 'В реестре пока нет записей.'
+                      : locale === 'en'
+                      ? 'No risks recorded yet.'
+                      : 'Reyestrda hozircha yozuvlar yo‘q.'}
+                  </div>
+                ) : (
+                  <div className="space-y-3.5">
+                    {risks.map((r) => (
+                      <div
+                        key={r.id}
+                        className="p-5 rounded-2xl border border-[#E3DDD1] bg-[#FCFBF8] space-y-3"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                          <div className="space-y-1 max-w-3xl">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-extrabold text-base text-[#081A33]">{r.process_name}</span>
+                              {r.risk_category && (
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#EFECE4] text-slate-700 text-xs font-semibold">
+                                  {r.risk_category}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-slate-600 leading-relaxed">{r.description}</p>
+                          </div>
+
+                          {r.latest_assessment && (
+                            <div className="text-right shrink-0">
+                              <span
+                                className={`inline-block px-3.5 py-1.5 rounded-full text-xs font-extrabold ${
+                                  r.latest_assessment.overall_level === 'high'
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : r.latest_assessment.overall_level === 'medium'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : 'bg-emerald-100 text-emerald-800'
+                                }`}
+                              >
+                                {tRiskLevel(r.latest_assessment.overall_level, locale)} • {r.latest_assessment.total_score}/25
+                              </span>
+                              <div className="text-[11px] font-mono text-slate-500 mt-1">
+                                {locale === 'ru'
+                                  ? `Вероятность ${r.latest_assessment.probability_score} × Влияние ${r.latest_assessment.impact_score}`
+                                  : locale === 'en'
+                                  ? `Prob ${r.latest_assessment.probability_score} × Impact ${r.latest_assessment.impact_score}`
+                                  : `Ehtimol ${r.latest_assessment.probability_score} × Ta’sir ${r.latest_assessment.impact_score}`}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {(r.root_cause || r.potential_impact) && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-[#ECE7DC] text-xs">
+                            {r.root_cause && (
+                              <div className="bg-white rounded-xl p-3 border border-[#ECE7DC]">
+                                <span className="font-bold text-slate-500 block mb-0.5">
+                                  {locale === 'ru' ? 'Причина' : locale === 'en' ? 'Root cause' : 'Sababi'}
+                                </span>
+                                <span className="text-[#081A33] leading-relaxed">{r.root_cause}</span>
+                              </div>
+                            )}
+                            {r.potential_impact && (
+                              <div className="bg-white rounded-xl p-3 border border-[#ECE7DC]">
+                                <span className="font-bold text-slate-500 block mb-0.5">
+                                  {locale === 'ru' ? 'Последствие' : locale === 'en' ? 'Potential impact' : 'Oqibati'}
+                                </span>
+                                <span className="text-[#081A33] leading-relaxed">{r.potential_impact}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* ==================== ACTION PLANS ==================== */}
         {tab === 'plans' && (
